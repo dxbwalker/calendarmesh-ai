@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalendarMesh AI — Sync every calendar. Protect every hour.</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #06080B; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="cm-components.jsx"></script>
+<script type="text/babel" src="cm-landing.jsx"></script>
+<script type="text/babel" src="cm-onboarding.jsx"></script>
+<script type="text/babel" src="cm-dashboard.jsx"></script>
+<script type="text/babel" src="cm-inbox.jsx"></script>
+<script type="text/babel" src="cm-timeline.jsx"></script>
+<script type="text/babel" src="cm-coach.jsx"></script>
+<script type="text/babel" src="cm-billing.jsx"></script>
+<script type="text/babel" src="cm-admin.jsx"></script>
+<script type="text/babel" src="cm-ios.jsx"></script>
+
+<script type="text/babel">
+function App() {
+  return (
+    <DesignCanvas>
+      <DCSection id="marketing" title="01 · Marketing" subtitle="Landing page · sign-in · the promise">
+        <DCArtboard id="landing" label="00 · Landing & sign-in" width={1440} height={1500}>
+          <Landing/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="onboarding" title="02 · Onboarding" subtitle="4-step flow · interactive · click Continue to advance">
+        <DCArtboard id="onb" label="01 · Connect → Sync mode → Primary → AI blocks" width={1100} height={920}>
+          <Onboarding/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="app" title="03 · Web app" subtitle="The product itself — interactive prototype">
+        <DCArtboard id="dashboard" label="02 · Dashboard" width={1320} height={940}>
+          <Dashboard/>
+        </DCArtboard>
+        <DCArtboard id="inbox" label="03 · Sync Inbox · interactive" width={1320} height={940}>
+          <SyncInbox/>
+        </DCArtboard>
+        <DCArtboard id="timeline" label="04 · Unified Timeline" width={1320} height={940}>
+          <Timeline/>
+        </DCArtboard>
+        <DCArtboard id="coach" label="05 · AI Time Coach · live Claude" width={1320} height={940}>
+          <AICoach/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="billing" title="04 · Billing" subtitle="Plans · payment · invoices · Stripe handoff">
+        <DCArtboard id="bill" label="06 · Subscription" width={1320} height={940}>
+          <Billing/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="admin" title="05 · Admin console" subtitle="Platform-owner side · privacy-safe · no event titles">
+        <DCArtboard id="admin-list" label="07 · Customers" width={1440} height={940}>
+          <Admin/>
+        </DCArtboard>
+        <DCArtboard id="admin-detail" label="08 · Customer detail · Maya / Ember" width={1440} height={1100}>
+          <AdminDetail/>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="mobile" title="06 · iOS companion" subtitle="Founder daily command centre">
+        <DCArtboard id="ios" label="09 · iOS · Today" width={402} height={874}>
+          <IOSCompanion/>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

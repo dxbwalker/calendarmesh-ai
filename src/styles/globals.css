@@ -4,26 +4,68 @@
 
 @layer base {
   :root {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-    --card: 224 71% 6%;
-    --card-foreground: 213 31% 91%;
-    --popover: 224 71% 6%;
-    --popover-foreground: 213 31% 91%;
-    --primary: 160 84% 39%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 215 28% 13%;
-    --secondary-foreground: 213 31% 91%;
-    --muted: 215 28% 13%;
-    --muted-foreground: 215 20% 55%;
-    --accent: 215 28% 16%;
-    --accent-foreground: 213 31% 91%;
+    /* Surfaces — deep cool slate from Claude Design */
+    --background: 222 47% 4%;
+    --foreground: 220 20% 96%;
+    --card: 222 40% 7%;
+    --card-foreground: 220 20% 96%;
+    --popover: 222 40% 7%;
+    --popover-foreground: 220 20% 96%;
+    --primary: 265 60% 55%;
+    --primary-foreground: 220 20% 96%;
+    --secondary: 220 25% 12%;
+    --secondary-foreground: 220 20% 96%;
+    --muted: 220 25% 12%;
+    --muted-foreground: 220 15% 55%;
+    --accent: 220 25% 14%;
+    --accent-foreground: 220 20% 96%;
     --destructive: 0 63% 51%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 215 28% 14%;
-    --input: 215 28% 14%;
-    --ring: 160 84% 39%;
-    --radius: 0.625rem;
+    --destructive-foreground: 220 20% 96%;
+    --border: 220 20% 11%;
+    --input: 220 20% 11%;
+    --ring: 265 60% 55%;
+    --radius: 0.75rem;
+
+    /* Claude Design tokens */
+    --ink: #F5F7FB;
+    --ink-70: rgba(245,247,251,0.72);
+    --ink-55: rgba(245,247,251,0.55);
+    --ink-40: rgba(245,247,251,0.40);
+    --ink-10: rgba(245,247,251,0.10);
+    --hairline: rgba(245,247,251,0.07);
+    --hairline-strong: rgba(245,247,251,0.14);
+    --surface: #11141B;
+    --surface-2: #161A22;
+    --surface-3: #1C212B;
+
+    /* Accent — calm electric indigo */
+    --cm-accent: oklch(0.72 0.13 265);
+    --cm-accent-soft: oklch(0.30 0.08 265 / 0.35);
+    --cm-accent-tint: oklch(0.30 0.10 265 / 0.18);
+    --cm-accent-border: oklch(0.55 0.13 265 / 0.45);
+    --cm-accent-ink: oklch(0.86 0.10 265);
+
+    /* Semantic */
+    --cm-good: oklch(0.78 0.14 155);
+    --cm-good-soft: oklch(0.36 0.10 155 / 0.30);
+    --cm-warn: oklch(0.80 0.14 75);
+    --cm-warn-soft: oklch(0.38 0.11 75 / 0.30);
+    --cm-danger: oklch(0.72 0.18 25);
+
+    /* Provider hues — calibrated for dark */
+    --cm-gmail: oklch(0.74 0.16 25);
+    --cm-gmail-soft: oklch(0.30 0.10 25 / 0.30);
+    --cm-outlook: oklch(0.74 0.13 245);
+    --cm-outlook-soft: oklch(0.30 0.10 245 / 0.30);
+    --cm-yahoo: oklch(0.74 0.16 310);
+    --cm-yahoo-soft: oklch(0.30 0.10 310 / 0.30);
+    --cm-icloud: oklch(0.78 0.02 250);
+    --cm-icloud-soft: oklch(0.30 0.01 250 / 0.30);
+
+    /* Shadows */
+    --shadow-sm: 0 1px 0 rgba(255,255,255,0.04) inset, 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-md: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.45);
+    --shadow-lg: 0 1px 0 rgba(255,255,255,0.05) inset, 0 22px 60px rgba(0,0,0,0.55);
   }
 }
 
@@ -33,14 +75,17 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings: "ss01", "cv11", "tnum";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { @apply bg-transparent; }
-::-webkit-scrollbar-thumb { @apply bg-muted rounded-full hover:bg-muted-foreground/30; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { @apply bg-muted rounded-full; }
+::-webkit-scrollbar-thumb:hover { background: var(--hairline-strong); }
 
 /* Animations */
 @keyframes slide-up {
@@ -56,8 +101,11 @@
   to { opacity: 1; }
 }
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(160 84% 39% / 0); }
-  50% { box-shadow: 0 0 12px 2px hsl(160 84% 39% / 0.15); }
+  0%, 100% { box-shadow: 0 0 0 0 oklch(0.55 0.13 265 / 0); }
+  50% { box-shadow: 0 0 12px 2px oklch(0.55 0.13 265 / 0.20); }
+}
+@keyframes cm-spin {
+  to { transform: rotate(360deg); }
 }
 
 .animate-slide-up { animation: slide-up 0.3s ease-out forwards; }
@@ -73,8 +121,62 @@
 .stagger-children > *:nth-child(4) { animation-delay: 180ms; }
 .stagger-children > *:nth-child(5) { animation-delay: 240ms; }
 .stagger-children > *:nth-child(6) { animation-delay: 300ms; }
+.stagger-children > *:nth-child(7) { animation-delay: 360ms; }
+.stagger-children > *:nth-child(8) { animation-delay: 420ms; }
 
 /* Glass effect */
 .glass {
-  @apply bg-card/60 backdrop-blur-xl border border-border/50;
+  background: rgba(17, 20, 27, 0.75);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--hairline);
+}
+
+/* Hatched pattern for mirror busy blocks */
+.cm-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(245,247,251,0.06) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Aurora background */
+.cm-aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 100% 0%, oklch(0.45 0.14 270 / 0.16) 0%, transparent 60%),
+    radial-gradient(50% 50% at 0% 100%, oklch(0.50 0.10 200 / 0.10) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Grid background */
+.cm-grid-bg {
+  background-image:
+    linear-gradient(rgba(245,247,251,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,247,251,0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Stat number */
+.cm-stat {
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pill */
+.cm-pill {
+  @apply inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full text-[11.5px] font-medium;
+  background: var(--surface-2);
+  color: var(--ink-70);
+  border: 1px solid var(--hairline);
+}
+.cm-pill .dot {
+  @apply w-1.5 h-1.5 rounded-full;
+  background: currentColor;
 }

@@ -29,12 +29,19 @@ export function AppShell({ children, title }: { children: React.ReactNode; title
         {/* Brand */}
         <div className="h-16 flex items-center px-5 border-b border-border">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-emerald-600 flex items-center justify-center text-white text-sm font-bold shadow-lg shadow-primary/20 group-hover:shadow-primary/40 transition-shadow">
-              C
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold relative overflow-hidden"
+              style={{
+                background: 'linear-gradient(155deg, oklch(0.55 0.16 270), oklch(0.32 0.10 275))',
+                boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.10), 0 1px 2px rgba(0,0,0,0.4)',
+              }}>
+              <div className="absolute inset-[5px] opacity-85 mix-blend-screen"
+                style={{
+                  background: `radial-gradient(circle at 50% 50%, #fff 0 1.4px, transparent 1.8px) 0 0/9px 9px, radial-gradient(circle at 50% 50%, #fff 0 1.1px, transparent 1.5px) 4.5px 4.5px/9px 9px`,
+                }} />
             </div>
             <div>
-              <span className="font-bold text-[15px] tracking-tight">CalendarMesh</span>
-              <span className="ml-1 text-[10px] font-semibold bg-primary/15 text-primary px-1.5 py-0.5 rounded-full align-middle">AI</span>
+              <span className="font-semibold text-[14.5px] tracking-[-0.01em]">CalendarMesh</span>
+              <span className="ml-0.5 text-[var(--ink-55)] font-medium"> AI</span>
             </div>
           </Link>
         </div>

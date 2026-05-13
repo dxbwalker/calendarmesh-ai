@@ -69,33 +69,50 @@ export default function Dashboard() {
   return (
     <AppShell title="Dashboard">
       <div className="max-w-6xl space-y-8">
-        {/* Hero CTA */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-card to-card border border-primary/20 p-8">
-          <div className="relative z-10 flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold mb-1">
-                {pendingSuggestions > 0
-                  ? `${pendingSuggestions} events need sync protection`
-                  : 'Your calendars are protected'}
+        {/* Fix my week banner — Claude Design style */}
+        <div className="relative overflow-hidden rounded-[14px] p-6 text-white"
+          style={{
+            background: 'linear-gradient(135deg, oklch(0.20 0.05 265), oklch(0.13 0.02 270))',
+            boxShadow: 'var(--shadow-md)',
+          }}>
+          {/* Mesh aurora background */}
+          <div className="absolute inset-0 pointer-events-none"
+            style={{
+              background: 'radial-gradient(60% 100% at 100% 0%, oklch(0.52 0.16 270 / 0.35) 0%, transparent 60%), radial-gradient(50% 80% at 0% 100%, oklch(0.65 0.12 200 / 0.18) 0%, transparent 60%)',
+            }} />
+          <div className="relative z-10 flex items-center gap-6">
+            <div className="flex-1">
+              <div className="inline-flex items-center gap-1.5 text-[11px] opacity-75 px-2 py-1 border border-white/[0.18] rounded-full mb-3 uppercase tracking-wider">
+                <span style={{ color: 'oklch(0.85 0.10 265)' }}>✦</span>
+                <span>This week</span>
+              </div>
+              <h2 className="text-[22px] font-semibold tracking-[-0.02em] leading-tight mb-1.5"
+                style={{ fontFamily: 'var(--font-display, inherit)' }}>
+                CalendarMesh can resolve{' '}
+                <span style={{ color: 'oklch(0.88 0.08 200)' }}>
+                  {pendingSuggestions > 0 ? `${pendingSuggestions} gaps` : 'all gaps'}
+                </span>
+                {pendingSuggestions > 0 ? ' in seconds.' : ' — you\'re protected.'}
               </h2>
-              <p className="text-muted-foreground">
-                {connected.length} calendars connected · {lastSync ? `Last sync: ${lastSync}` : 'Sync to fetch latest events'}
+              <p className="text-[13px] opacity-70 max-w-[540px] leading-relaxed">
+                {pendingSuggestions > 0
+                  ? `Create mirror busy blocks across providers, resolve conflicts, and place protected life blocks — fitness, deep work, sleep, family.`
+                  : `All calendars synced. ${connected.length} providers connected. ${lastSync ? `Last sync: ${lastSync}` : ''}`}
               </p>
             </div>
             <div className="flex gap-3">
-              <Button size="lg" onClick={handleSync} disabled={syncing} className="animate-pulse-glow">
-                {syncing ? '⟳ Syncing...' : '🔄 Sync All Calendars'}
-              </Button>
               {pendingSuggestions > 0 && (
                 <Link href="/sync">
-                  <Button size="lg" variant="outline">Fix My Week →</Button>
+                  <Button size="lg" className="bg-white text-[#0A0C10] border-none shadow-lg hover:bg-white/90 font-semibold">
+                    Fix my week →
+                  </Button>
                 </Link>
               )}
+              <Button size="lg" onClick={handleSync} disabled={syncing} variant="outline" className="border-white/20 text-white hover:bg-white/10">
+                {syncing ? '⟳ Syncing...' : '🔄 Sync now'}
+              </Button>
             </div>
           </div>
-          {/* Background decoration */}
-          <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-primary/5 blur-3xl" />
-          <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-blue-500/5 blur-3xl" />
         </div>
 
         {/* Stats Grid */}
