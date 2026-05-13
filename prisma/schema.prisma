@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth ────────────────────────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Users & Customers ───────────────────────────────────────────────────────
+
+enum UserRole {
+  admin
+  customer_owner
+  user
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          UserRole  @default(user)
+  customerId    String?
+
+  accounts           Account[]
+  sessions           Session[]
+  customer           Customer?            @relation(fields: [customerId], references: [id])
+  calendarConnections CalendarConnection[]
+  createdAt          DateTime             @default(now())
+}
+
+enum CustomerStatus {
+  trial
+  active
+  past_due
+  cancelled
+}
+
+model Customer {
+  id               String         @id @default(cuid())
+  name             String
+  stripeCustomerId String?        @unique
+  plan             String         @default("free")
+  status           CustomerStatus @default(trial)
+  createdAt        DateTime       @default(now())
+
+  users              User[]
+  calendarConnections CalendarConnection[]
+  calendarEvents     CalendarEvent[]
+  syncActions        SyncAction[]
+  aiRecommendations  AiRecommendation[]
+  subscription       Subscription?
+}
+
+// ─── Calendar ────────────────────────────────────────────────────────────────
+
+enum CalendarProvider {
+  google
+  microsoft
+  yahoo
+  icloud
+}
+
+enum ConnectionStatus {
+  connected
+  error
+  expired
+  disconnected
+}
+
+model CalendarConnection {
+  id                        String           @id @default(cuid())
+  customerId                String
+  userId                    String
+  provider                  CalendarProvider
+  accountEmail              String
+  displayName               String?
+  accessTokenEncrypted      String?          @db.Text
+  refreshTokenEncrypted     String?          @db.Text
+  caldavUrl                 String?
+  appSpecificPasswordEncrypted String?       @db.Text
+  calendarId                String?
+  status                    ConnectionStatus @default(connected)
+  lastSyncAt                DateTime?
+  lastError                 String?
+  createdAt                 DateTime         @default(now())
+
+  customer Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events   CalendarEvent[]
+  syncActionsTarget SyncAction[] @relation("TargetConnection")
+}
+
+enum EventStatus {
+  active
+  cancelled
+  tentative
+}
+
+model CalendarEvent {
+  id              String          @id @default(cuid())
+  customerId      String
+  connectionId    String
+  provider        CalendarProvider
+  providerEventId String?
+  title           String
+  start           DateTime
+  end             DateTime
+  timezone        String          @default("UTC")
+  allDay          Boolean         @default(false)
+  isMirrorBlock   Boolean         @default(false)
+  isAiBlock       Boolean         @default(false)
+  syncGroupId     String?
+  sourceProvider  CalendarProvider?
+  sourceEventId   String?
+  visibilityMode  String          @default("busy_only")
+  status          EventStatus     @default(active)
+  rawHash         String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  customer   Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  connection CalendarConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, start, end])
+  @@index([syncGroupId])
+  @@index([providerEventId, connectionId])
+}
+
+// ─── Sync ────────────────────────────────────────────────────────────────────
+
+enum SyncActionType {
+  create_mirror_block
+  update_mirror_block
+  delete_mirror_block
+}
+
+enum SyncActionStatus {
+  pending
+  completed
+  skipped
+  failed
+}
+
+model SyncAction {
+  id                 String           @id @default(cuid())
+  customerId         String
+  sourceEventId      String
+  targetConnectionId String
+  actionType         SyncActionType
+  status             SyncActionStatus @default(pending)
+  errorMessage       String?
+  createdAt          DateTime         @default(now())
+  completedAt        DateTime?
+
+  customer         Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  targetConnection CalendarConnection @relation("TargetConnection", fields: [targetConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, status])
+}
+
+// ─── AI ──────────────────────────────────────────────────────────────────────
+
+enum RecommendationType {
+  deep_work
+  fitness
+  reading
+  sleep
+  family
+  recovery
+}
+
+enum RecommendationStatus {
+  suggested
+  accepted
+  rejected
+  applied
+}
+
+model AiRecommendation {
+  id          String               @id @default(cuid())
+  customerId  String
+  type        RecommendationType
+  title       String
+  start       DateTime
+  end         DateTime
+  explanation String               @db.Text
+  score       Float                @default(0)
+  status      RecommendationStatus @default(suggested)
+  createdAt   DateTime             @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, status])
+}
+
+// ─── Subscription ────────────────────────────────────────────────────────────
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  customerId           String   @unique
+  stripeSubscriptionId String?  @unique
+  plan                 String   @default("free")
+  status               String   @default("active")
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
